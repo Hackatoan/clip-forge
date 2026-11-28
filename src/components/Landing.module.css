@@ -24,6 +24,7 @@
   padding: 8px 16px; border-radius: 8px; font-weight: 600;
 }
 .navCta:hover { background: var(--primary-glow); }
+.navCta:focus-visible { outline: 2px solid var(--primary-glow); outline-offset: 2px; }
 
 .hero {
   max-width: 940px;
@@ -50,12 +51,14 @@
   box-shadow: 0 8px 26px color-mix(in srgb, var(--primary) 40%, transparent);
 }
 .cta:hover { background: var(--primary-glow); }
+.cta:focus-visible { outline: 2px solid var(--primary-glow); outline-offset: 2px; }
 .ghost {
   color: var(--text); text-decoration: none;
   padding: 14px 22px; border-radius: 10px; font-weight: 600;
   border: 1px solid var(--border);
 }
 .ghost:hover { border-color: var(--primary); }
+.ghost:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* App mockup */
 .mock {

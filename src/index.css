@@ -30,6 +30,7 @@ button {
   font-size: 12px; font-weight: 600; padding: 6px 12px;
   transition: background 0.15s, opacity 0.15s;
 }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 input[type=range] { accent-color: var(--primary); }
