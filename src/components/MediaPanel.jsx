@@ -4,6 +4,7 @@ import { useStore } from '../hooks/useStore';
 import { serializeProject, downloadProject, parseProject } from '../engine/project';
 import { importFiles } from '../engine/importMedia';
 import { captureFrame } from '../engine/render';
+import { parseSubtitles, CAPTION_STYLE } from '../engine/subtitles';
 import MosaicTool from './MosaicTool';
 import styles from './Panel.module.css';
 
@@ -12,6 +13,7 @@ export default function MediaPanel() {
   const folderRef = useRef(null);
   const projRef = useRef(null);
   const micRef = useRef(null);
+  const subRef = useRef(null);
   const recordRef = useRef(null);
   const tracks = useStore(s => s.tracks);
   const [projMsg, setProjMsg] = useState('');
@@ -47,6 +49,34 @@ export default function MediaPanel() {
   const addText = () => {
     const trackId = store.addTrack('text');
     store.addClip(trackId, { text: 'Text here', duration: 5, x: 0.5, y: 0.8, fontSize: 48, color: '#ffffff' });
+  };
+
+  // Captions live on one shared text track named "Captions" so they stay together.
+  const captionTrack = () => {
+    const existing = store.getState().tracks.find(t => t.type === 'text' && t.name === 'Captions');
+    if (existing) return existing.id;
+    const id = store.addTrack('text');
+    store.updateTrack(id, { name: 'Captions' }, true);
+    return id;
+  };
+
+  const addCaption = () => {
+    const s = store.getState();
+    store.addClip(captionTrack(), { ...CAPTION_STYLE, text: 'Caption', start: s.playhead, duration: 2 });
+  };
+
+  const importSubtitles = (file) => {
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      const cues = parseSubtitles(fr.result);
+      if (!cues.length) { setProjMsg('⚠ No captions found in that file'); setTimeout(() => setProjMsg(''), 3000); return; }
+      const trackId = captionTrack();
+      cues.forEach(c => store.addClip(trackId, { ...CAPTION_STYLE, text: c.text, start: c.start, duration: c.end - c.start }));
+      setProjMsg(`✅ Added ${cues.length} captions`);
+      setTimeout(() => setProjMsg(''), 3000);
+    };
+    fr.readAsText(file);
   };
 
   const addShape = (shape) => {
@@ -102,8 +132,12 @@ export default function MediaPanel() {
 
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Add Elements</div>
+        <input ref={subRef} type="file" accept=".srt,.vtt,text/vtt" style={{ display: 'none' }}
+          onChange={e => { importSubtitles(e.target.files[0]); e.target.value = ''; }} />
         <div className={styles.grid2}>
           <button className={styles.elemBtn} onClick={addText}>T Text</button>
+          <button className={styles.elemBtn} onClick={addCaption} title="Add a styled caption at the playhead">💬 Caption</button>
+          <button className={styles.elemBtn} onClick={() => subRef.current.click()} title="Import .srt or .vtt subtitles as caption clips">📄 Import .srt/.vtt</button>
           <button className={styles.elemBtn} onClick={() => addShape('rect')}>▭ Rectangle</button>
           <button className={styles.elemBtn} onClick={() => addShape('circle')}>◯ Circle</button>
           <button ref={micRef} className={styles.elemBtn} onClick={startRecording}>🎙 Voiceover</button>
