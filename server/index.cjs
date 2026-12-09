@@ -308,12 +308,22 @@ app.post('/api/features', (req, res) => {
   if (title.length > MAX_TITLE_LEN) return res.status(400).json({ error: 'title too long' });
   if (description && description.length > MAX_DESCRIPTION_LEN) return res.status(400).json({ error: 'description too long' });
 
+  let validatedEmail = '';
+  if (email) {
+    const trimmedEmail = String(email).trim().slice(0, MAX_EMAIL_LEN);
+    // Basic email format validation: must contain @ and have text on both sides
+    if (!/^[^@\s]{1,254}@[^@\s]{1,254}$/.test(trimmedEmail)) {
+      return res.status(400).json({ error: 'email must be valid if provided' });
+    }
+    validatedEmail = trimmedEmail;
+  }
+
   const features = loadFeatures();
   const feature = {
     id: Date.now(),
     title: title.trim(),
     description: description?.trim() || '',
-    email: (email || '').trim().slice(0, MAX_EMAIL_LEN),
+    email: validatedEmail,
     status: 'pending',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
